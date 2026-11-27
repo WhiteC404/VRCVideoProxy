@@ -27,6 +27,8 @@ struct Options {
 };
 std::string Utf8(const std::wstring& text);
 std::wstring Wide(const std::string& text);
+std::string Utf8Lossy(const std::wstring& text) noexcept;
+std::wstring WideLossy(const std::string& text) noexcept;
 std::wstring ErrorText(DWORD code);
 std::wstring ExePath();
 std::wstring AbsolutePath(const std::wstring& path);
@@ -41,8 +43,9 @@ void WriteConfig(const std::wstring& path, const Config& config);
 Environment InheritedEnvironment();
 std::vector<wchar_t> ChildEnvironment(Environment environment, const Config& config);
 DWORD Launch(const std::wstring& executable, const std::vector<std::wstring>& args, const Config& config);
+bool HasNoUiOption(const std::vector<std::wstring>& args) noexcept;
 Options ParseOptions(const std::vector<std::wstring>& args, const std::wstring& defaultConfig);
 std::wstring SteamOption(const std::wstring& executable, const Options& options);
-void WriteOutput(const std::wstring& message, bool error = false);
+void WriteOutput(const std::wstring& message, bool error = false) noexcept;
 int Settings(const std::wstring& executable, const Options& options, const Config& initial);
 }

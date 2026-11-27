@@ -8,26 +8,20 @@ Do not add personal test logs, subscription URLs, API secrets, cookies or machin
 paths to the repository. The package is assembled from an explicit install list;
 probe/test executables are not installed.
 
-## First GitHub publication
+## Local build and release
 
-1. Review the source and MIT license and choose a repository name, for example
-   `vrc-video-proxy`.
-2. Create an empty GitHub repository under your own account or organization.
-3. Commit the source, add that repository as `origin`, and push `main`.
-4. Check the Windows CI result. This includes the first remote MSVC build; a local
-   MinGW build does not prove the GitHub runner build has succeeded.
-5. Verify the packaged executable in Steam. Update the three version locations
-   together: CMakeLists.txt, src/resources.rc, src/app.manifest.
-6. For version 0.1.1, create and push `v0.1.1`. The release job validates the tag
-   against the source version before uploading a draft release.
-7. Review the draft's assets and notes, then publish it on GitHub.
+1. Update the version in `CMakeLists.txt` (`project(VRCVideoProxy VERSION X.Y.Z ...)`).
+   CMake automatically generates `resources.rc` and `app.manifest` with matching
+   version metadata during configure.
+2. Build with MSVC (or MinGW-w64), run `ctest --output-on-failure`, and package
+   with `cpack`.
+3. Verify the packaged executable in Steam.
+4. Generate a SHA-256 checksum for the ZIP in `<build-dir>\dist\` (for example
+   `Get-FileHash -Algorithm SHA256` in PowerShell) before publishing a GitHub Release.
 
 Do not overwrite an existing published tag for a new binary. Bump the version and
-release a new tag instead. CI builds MSVC; the initial locally produced package
-may use MinGW-w64, so hashes are not expected to match across toolchains.
-
-The workflow's release token is the repository's standard GITHUB_TOKEN with
-contents:write permission scoped to the release job. No token is stored in source.
+release a new tag instead. Hashes are not expected to match across different
+compiler toolchains (MSVC vs MinGW-w64).
 
 ## Before releasing
 

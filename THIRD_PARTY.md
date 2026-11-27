@@ -6,7 +6,7 @@ Easy Anti-Cheat, a proxy engine, an accelerator, or any subscription configurati
 The Windows libraries used at runtime are system components: Kernel32, User32,
 Gdi32, Shell32, Comctl32, WinHTTP and the system C runtime.
 
-The GitHub release workflow uses the Microsoft C++ toolchain with the static CRT.
+MSVC release builds use the Microsoft C++ toolchain with the static CRT.
 Development builds made with MinGW-w64 statically link GCC/libstdc++ runtime code;
 the GCC Runtime Library Exception permits eligible target code to be distributed
 under terms of its choice:

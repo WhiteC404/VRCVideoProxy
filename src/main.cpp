@@ -1,6 +1,5 @@
 #include "core.hpp"
 #include <shellapi.h>
-#include <algorithm>
 #include <stdexcept>
 
 int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
@@ -12,9 +11,12 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         std::vector<std::wstring> args;
         for (int i = 1; i < count; ++i) args.emplace_back(raw[i]);
         LocalFree(raw);
-        noUi = std::find(args.begin(), args.end(), L"--no-ui") != args.end();
+        noUi = vrcvp::HasNoUiOption(args);
         const auto executable = vrcvp::ExePath();
-        const auto options = vrcvp::ParseOptions(args, vrcvp::Directory(executable) + L"\\VRCVideoProxy.ini");
+        auto defaultDir = vrcvp::Directory(executable);
+        if (!defaultDir.empty() && defaultDir.back() != L'\\' && defaultDir.back() != L'/') defaultDir += L'\\';
+        const auto options = vrcvp::ParseOptions(args, defaultDir + L"VRCVideoProxy.ini");
+        noUi = options.noUi;
         if (options.version) { vrcvp::WriteOutput(L"VRCVideoProxy " VRCVP_VERSION L"\n"); return 0; }
         if (options.help) {
             vrcvp::WriteOutput(
@@ -35,7 +37,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         try { config = vrcvp::ReadConfig(options.configPath); }
         catch (const std::exception& error) {
             if (!options.settings || options.noUi) throw;
-            const auto warning = L"无法读取配置，设置窗口将显示默认值。保存前请核对。\n\n" + vrcvp::Wide(error.what());
+            const auto warning = L"无法读取配置，设置窗口将显示默认值。保存前请核对。\n\n" + vrcvp::WideLossy(error.what());
             MessageBoxW(nullptr, warning.c_str(), L"VRC Video Proxy", MB_OK | MB_ICONWARNING);
         }
         if (options.check) {
@@ -45,7 +47,12 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         if (options.settings) return vrcvp::Settings(executable, options, config);
         return static_cast<int>(vrcvp::Launch(options.launcher, options.arguments, config));
     } catch (const std::exception& error) {
-        const auto text = L"VRC Video Proxy\n\n" + vrcvp::Wide(error.what());
+        const auto text = L"VRC Video Proxy\n\n" + vrcvp::WideLossy(error.what());
+        vrcvp::WriteOutput(text + L"\n", true);
+        if (!noUi) MessageBoxW(nullptr, text.c_str(), L"VRC Video Proxy — 启动失败", MB_OK | MB_ICONERROR);
+        return 2;
+    } catch (...) {
+        const std::wstring text = L"VRC Video Proxy\n\nUnexpected internal error.";
         vrcvp::WriteOutput(text + L"\n", true);
         if (!noUi) MessageBoxW(nullptr, text.c_str(), L"VRC Video Proxy — 启动失败", MB_OK | MB_ICONERROR);
         return 2;
